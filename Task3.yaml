@@ -1,0 +1,137 @@
+openapi: 3.0.3
+info:
+  title: Спецификация для управления товарами
+  version: 1.0.0
+  description: >
+    API для управления товарами онлайн-магазина.
+
+paths:
+  /products:
+    get:
+      summary: "Получить список всех товаров с кратким описанием"
+      operationId: getProducts
+      tags:
+        - Products
+      responses:
+        '200':
+          description: "Список товаров успешно получен"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductList'
+        '500':
+          description: "Запрос завершился с ошибкой"
+
+  /cart:
+    post:
+      summary: "Добавить товар в корзину"
+      operationId: addProduct
+      tags:
+        - Products
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '201':
+          description: "Товар успешно добавлен"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        '400':
+          description: "Некорректные данные запроса"
+
+  /products/{productId}:
+    get:
+      summary: "Получить информацию о товаре по ID"
+      operationId: getProductById
+      tags:
+        - Products
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          description: "Уникальный ID товара"
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: "Информация о товаре"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        '404':
+          description: "Товар не найден"
+
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Органайзер"
+        description:
+          type: string
+          example: "Органайзер для ватных дисков и палочек"
+        price:
+          type: number
+          format: float
+          example: 169
+
+    ProductInput:
+      type: object
+      required:
+        - name
+        - price
+        - description
+      properties:
+        name:
+          type: string
+          example: "Органайзер"
+        description:
+          type: string
+          example: "Органайзер для ватных дисков и палочек"
+        price:
+          type: number
+          format: float
+          example: 169
+
+    ProductList:
+      type: object
+      properties:
+        total:
+          type: integer
+          example: 150
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+
+    ProductDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+          description: "ID товара"
+        name:
+          type: string
+          example: "Органайзер"
+          description: "Имя товара"
+        description:
+          type: string
+          example: "Органайзер для ватных дисков и палочек"
+          description: "Описание товара"
+        price:
+          type: number
+          format: float
+          example: 169
+          description: "Стоимость товара"
